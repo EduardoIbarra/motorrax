@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "publish-article": "tsx scripts/publish-article.ts",
     "download-media": "node scripts/download-bmw-media.js",
     "download-media-mx": "node scripts/download-bmw-media-mx.js",
     "validate-images": "node scripts/validate-images.js"
@@ -30,6 +31,8 @@
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-hook-form": "^7.83.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
     "resend": "^6.18.1",
     "tailwind-merge": "^3.6.0",
     "zod": "^3.25.76"
@@ -48,6 +51,7 @@
     "eslint-config-next": "16.2.11",
     "tailwindcss": "^4",
     "ts-node": "^10",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }

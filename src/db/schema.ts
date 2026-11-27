@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   pgTable,
   text,
@@ -7,6 +8,8 @@ import {
   numeric,
   uuid,
   jsonb,
+  index,
+  check,
 } from "drizzle-orm/pg-core";
 
 // 1. Users & Roles
@@ -272,6 +275,36 @@ export const analyticsEvents = pgTable("analytics_events", {
     jsonb("metadata").$type<Record<string, string | number | boolean | null>>(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+// Editorial articles published without a redeploy (see scripts/publish-article.ts).
+export const articles = pgTable(
+  "articles",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    slug: text("slug").notNull().unique(),
+    title: text("title").notNull(),
+    seoDescription: text("seo_description").notNull(),
+    excerpt: text("excerpt").notNull(),
+    keywords: text("keywords").array().notNull().default(sql`'{}'::text[]`),
+    category: text("category").notNull(),
+    body: text("body").notNull(),
+    coverImageUrl: text("cover_image_url"),
+    author: text("author").notNull().default("Eduardo Ibarra"),
+    status: text("status", { enum: ["draft", "published"] })
+      .notNull()
+      .default("draft"),
+    publishedAt: timestamp("published_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("articles_status_published_at_idx").on(table.status, table.publishedAt),
+    check(
+      "articles_status_check",
+      sql`${table.status} in ('draft', 'published')`,
+    ),
+  ],
+);
 
 export const adminSessions = pgTable("admin_sessions", {
   id: uuid("id").defaultRandom().primaryKey(),

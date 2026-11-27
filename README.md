@@ -38,6 +38,8 @@ Abre [http://localhost:3000](http://localhost:3000).
 | `/rallies` | Rally ADV + tours MOTORRAX |
 | `/tienda` | Productos activos |
 | `/guias` | Guías ADV (contenido editorial) |
+| `/articulos` | Artículos publicados desde Postgres (más reciente primero) |
+| `/articulos/[slug]` | Artículo completo (Markdown) |
 | `/nosotros` | Marca y redes |
 | `/contacto` | Contacto |
 | `/links` · `/l` · `links.motorrax.com` | **Pit Stop** — link-in-bio (redes, deals, rodadas) |
@@ -69,6 +71,64 @@ src/
   lib/           # config, supabase, data, seo, utils
   types/         # tipos de DB
 ```
+
+## Artículos (Postgres)
+
+Los artículos viven en Neon (`DATABASE_URL`), no en el código. Publicar uno no requiere redeploy: `/articulos` y `/articulos/[slug]` se regeneran como máximo cada 300 segundos (`revalidate`) y los slugs nuevos se resuelven on demand (`dynamicParams`). Solo se muestran filas con `status = 'published'` y `published_at <= now()`. Si la tabla está vacía o la base no responde durante el build, el índice muestra un estado vacío y el build sigue.
+
+### Tabla `articles`
+
+Migración (aplicarla a mano contra producción; no usa secretos en CI):
+
+`drizzle/0001_add_articles.sql`
+
+| Columna | Tipo |
+|---------|------|
+| `id` | uuid PK |
+| `slug` | text unique |
+| `title` | text |
+| `seo_description` | text |
+| `excerpt` | text |
+| `keywords` | text[] |
+| `category` | text |
+| `body` | text (Markdown) |
+| `cover_image_url` | text, nullable |
+| `author` | text, default `Eduardo Ibarra` |
+| `status` | `draft` \| `published` |
+| `published_at` | timestamp, nullable |
+| `created_at` / `updated_at` | timestamp |
+
+El esquema de Drizzle está en `src/db/schema.ts` (`articles`).
+
+### Publicar
+
+```bash
+npx tsx scripts/publish-article.ts path/to/article.json
+# equivalente:
+npm run publish-article -- path/to/article.json
+```
+
+Lee `DATABASE_URL` de `.env.local` (o del entorno si ya está definido). El archivo puede ser un objeto o un arreglo. Hace upsert por `slug`. Si `status` es `published` y omites `publishedAt`, se usa la hora actual. También acepta las claves `seo_description`, `cover_image_url` y `published_at`.
+
+Forma JSON:
+
+```json
+{
+  "slug": "r1300gs-primera-impresion-desierto",
+  "title": "BMW R 1300 GS: primera impresión en el desierto",
+  "seoDescription": "Cómo se comporta la R 1300 GS fuera del asfalto, con notas de Eduardo Ibarra.",
+  "excerpt": "Qué cambia al sacar la R 1300 GS del asfalto de Monterrey.",
+  "keywords": ["BMW R 1300 GS", "adventure", "Coahuila"],
+  "category": "Adventure",
+  "body": "## En arena\n\nPárrafo en Markdown.",
+  "coverImageUrl": "https://example.com/cover.jpg",
+  "author": "Eduardo Ibarra",
+  "status": "published",
+  "publishedAt": "2026-11-27T15:00:00.000Z"
+}
+```
+
+`coverImageUrl`, `author`, `status` y `publishedAt` son opcionales. `status` por defecto es `published` en el script (en la tabla, el default es `draft`). `keywords` puede omitirse; si se envía como texto, se parte por comas. El `slug` se normaliza a minúsculas.
 
 ## Scripts
 
