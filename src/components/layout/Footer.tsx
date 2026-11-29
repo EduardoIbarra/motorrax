@@ -178,6 +178,15 @@ export const Footer = () => {
               </li>
               <li>
                 <Link
+                  href="/articulos"
+                  className="hover:text-white transition-colors"
+                  title="Artículos de adventure y BMW Motorrad"
+                >
+                  Artículos
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/carpuride"
                   className="hover:text-white transition-colors"
                   title="Guía Carpuride W502BS, W602BS y W702BS para BMW Motorrad"

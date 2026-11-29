@@ -239,6 +239,10 @@ export const Navbar = () => {
             Comparativas
           </Link>
 
+          <Link href="/articulos" className="hover:text-sky-600 transition-colors" title="Artículos de adventure y BMW Motorrad">
+            Artículos
+          </Link>
+
           {hasInventory && (
             <Link href="/inventario" className="hover:text-sky-600 transition-colors flex items-center gap-1.5" title="Inventario disponible con entrega inmediata en Monterrey">
               <span>Inventario</span>
@@ -315,6 +319,9 @@ export const Navbar = () => {
           )}
           <Link href="/comparativas" className="block py-2 text-slate-900 hover:text-sky-600" onClick={() => setMobileOpen(false)}>
             Comparativas
+          </Link>
+          <Link href="/articulos" className="block py-2 text-slate-900 hover:text-sky-600" onClick={() => setMobileOpen(false)}>
+            Artículos
           </Link>
           <Link href="/herramientas/finder" className="block py-2 text-slate-900 hover:text-sky-600" onClick={() => setMobileOpen(false)}>
             BMW Finder (IA)
