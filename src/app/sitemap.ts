@@ -1,13 +1,20 @@
 import type { MetadataRoute } from "next";
-
-export const revalidate = 300;
+import { connection } from "next/server";
 import { siteConfig } from "@/lib/config";
 import { getRouteIdsForSitemap } from "@/lib/data";
 import { BMW_MODELS_DATA } from "@/lib/data/bmw-models";
 import { BMW_COMPARISONS_DATA } from "@/lib/data/bmw-comparisons";
 import { ARTICLE_ORIGIN, listPublishedArticles } from "@/lib/articles";
 
+// Sitemap routes in this Next version always send
+// `Cache-Control: public, max-age=0, must-revalidate` and get prerendered.
+// On Vercel that file is a static asset: it stays x-vercel-cache HIT and
+// never goes STALE, so `revalidate` does not publish new articles.
+// Render on each request instead.
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await connection();
   const base = siteConfig.url;
   const now = new Date();
 
