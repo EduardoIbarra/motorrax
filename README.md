@@ -74,7 +74,7 @@ src/
 
 ## Artículos (Postgres)
 
-Los artículos viven en Neon (`DATABASE_URL`), no en el código. Publicar uno no requiere redeploy: `/articulos` y `/articulos/[slug]` se regeneran como máximo cada 300 segundos (`revalidate`) y los slugs nuevos se resuelven on demand (`dynamicParams`). Solo se muestran filas con `status = 'published'` y `published_at <= now()`. Si la tabla está vacía o la base no responde durante el build, el índice muestra un estado vacío y el build sigue.
+Los artículos viven en Neon (`DATABASE_URL`), no en el código. Publicar uno no requiere redeploy: `/articulos` y `/articulos/[slug]` se regeneran como máximo cada 300 segundos (`revalidate`) y los slugs nuevos se resuelven on demand (`dynamicParams`). `/sitemap.xml` se genera en cada request (`dynamic = "force-dynamic"`), porque un sitemap prerenderizado en Vercel queda en caché estática y no pasa a STALE. Solo se muestran filas con `status = 'published'` y `published_at <= now()`. Si la tabla está vacía o la base no responde durante el build, el índice muestra un estado vacío y el build sigue.
 
 ### Tabla `articles`
 
